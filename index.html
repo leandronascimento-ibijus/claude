@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Simples Nacional</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Calculadora Simples Nacional</h1>
+            <p class="subtitle">Calcule seu DAS e tributos de forma simples e objetiva</p>
+        </header>
+
+        <!-- Bloco 1: Entrada de Dados -->
+        <section class="card">
+            <h2>Dados de Entrada</h2>
+            <form id="calculadoraForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="anexo">Anexo do Simples Nacional *</label>
+                        <select id="anexo" required>
+                            <option value="">Selecione...</option>
+                            <option value="I">Anexo I - Comércio</option>
+                            <option value="II">Anexo II - Indústria</option>
+                            <option value="III">Anexo III - Serviços (Fator R ≥ 28%)</option>
+                            <option value="IV">Anexo IV - Serviços</option>
+                            <option value="V">Anexo V - Serviços (Fator R < 28%)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rbt12">RBT12 - Receita Bruta últimos 12 meses (R$) *</label>
+                        <input type="text" id="rbt12" placeholder="Ex: 500000,00" required>
+                        <small>Limite máximo: R$ 4.800.000,00</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="receitaMes">Receita do mês (R$) *</label>
+                        <input type="text" id="receitaMes" placeholder="Ex: 50000,00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="folha12m">Folha + Pró-labore + Encargos (12 meses) (R$)</label>
+                        <input type="text" id="folha12m" placeholder="Ex: 150000,00">
+                        <small>Para cálculo do Fator-R</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aliquotaIssFora">Alíquota ISS fora do DAS (%)</label>
+                        <input type="text" id="aliquotaIssFora" placeholder="Ex: 2,5">
+                        <small>Aplicável quando RBT12 > R$ 3,6 milhões</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rat">RAT - Risco Ambiental do Trabalho (%)</label>
+                        <select id="rat">
+                            <option value="0">0% (não aplicável)</option>
+                            <option value="1">1% (risco leve)</option>
+                            <option value="2" selected>2% (risco médio)</option>
+                            <option value="3">3% (risco grave)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="terceiros">Terceiros / Sistema S (%)</label>
+                        <input type="text" id="terceiros" placeholder="Ex: 5,5" value="5.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="folhaMes">Folha do mês (R$)</label>
+                        <input type="text" id="folhaMes" placeholder="Ex: 12500,00">
+                        <small>Para cálculo de encargos sobre folha</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-calcular">Calcular</button>
+            </form>
+        </section>
+
+        <!-- Área de resultados (inicialmente oculta) -->
+        <div id="resultados" style="display: none;">
+            <!-- Bloco 2: Resultado do DAS -->
+            <section class="card">
+                <h2>Resultado do DAS</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="label">Anexo:</span>
+                        <span class="value" id="resultado-anexo">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Faixa:</span>
+                        <span class="value" id="resultado-faixa">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Alíquota Nominal:</span>
+                        <span class="value" id="resultado-aliquota-nominal">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Parcela a Deduzir:</span>
+                        <span class="value" id="resultado-parcela-deduzir">-</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="label">Alíquota Efetiva:</span>
+                        <span class="value" id="resultado-aliquota-efetiva">-</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="label">DAS do Mês:</span>
+                        <span class="value" id="resultado-das">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bloco 3: Distribuição por Tributo -->
+            <section class="card">
+                <h2>Distribuição do DAS por Tributo</h2>
+                <div class="table-responsive">
+                    <table id="tabela-distribuicao">
+                        <thead>
+                            <tr>
+                                <th>Tributo</th>
+                                <th>% no DAS</th>
+                                <th>Valor (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Preenchido dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Bloco 4: Fator-R -->
+            <section class="card" id="bloco-fator-r">
+                <h2>Fator-R (para enquadramento entre Anexo III e V)</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="label">Fator-R:</span>
+                        <span class="value" id="resultado-fator-r">-</span>
+                    </div>
+                </div>
+                <div class="alert" id="alerta-fator-r"></div>
+            </section>
+
+            <!-- Bloco 5: ISS fora do DAS -->
+            <section class="card" id="bloco-iss-fora">
+                <h2>ISS fora do DAS</h2>
+                <div id="alerta-sublimite" class="alert" style="display: none;"></div>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="label">ISS fora do DAS:</span>
+                        <span class="value" id="resultado-iss-fora">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bloco 6: Encargos sobre Folha -->
+            <section class="card" id="bloco-encargos">
+                <h2>Encargos sobre Folha</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="label">Carga Total sobre Folha:</span>
+                        <span class="value" id="resultado-carga-folha">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Encargos sobre folha do mês:</span>
+                        <span class="value" id="resultado-encargos-mes">-</span>
+                    </div>
+                </div>
+                <small class="info-text">Carga = 20% CPP + RAT + Terceiros. Especialmente relevante para Anexo IV.</small>
+            </section>
+
+            <!-- Bloco 7: Resumo Final -->
+            <section class="card resumo">
+                <h2>📌 Resumo Final</h2>
+                <div class="result-grid">
+                    <div class="result-item highlight">
+                        <span class="label">Custo Tributário Total do Mês:</span>
+                        <span class="value" id="resultado-custo-total">-</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="label">Carga Efetiva Total sobre Receita:</span>
+                        <span class="value" id="resultado-carga-efetiva-total">-</span>
+                    </div>
+                </div>
+                <small class="info-text">Custo Total = DAS + ISS fora + Encargos sobre folha</small>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <p>Calculadora Simples Nacional | Desenvolvido para fins educacionais | Sempre consulte um contador</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
